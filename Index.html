@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <base target="_top" />
+    <?!= include("Stylesheet"); ?>
+  </head>
+  <body>
+    <form id="form">
+      <div class="genres">
+        <? GENRE.forEach((genre) => { ?>
+        <label>
+          <input type="radio" name="genre" value="<?= genre ?>" required />
+          <span><?= genre ?></span>
+        </label>
+        <? }); ?>
+      </div>
+      <!-- tel は数字キーボードで記号も入力できる -->
+      <input
+        name="price"
+        inputmode="tel"
+        placeholder="金額（計算式も可）"
+        required
+      />
+      <input name="detail" placeholder="詳細（任意）" />
+      <button id="submit">登録</button>
+    </form>
+
+    <p id="message" role="status">読み込み中...</p>
+
+    <section id="summary"></section>
+    <section id="genres"></section>
+
+    <?!= include("JavaScript"); ?>
+  </body>
+</html>

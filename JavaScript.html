@@ -1,0 +1,83 @@
+<script>
+  const form = document.getElementById("form");
+  const submitButton = document.getElementById("submit");
+  const message = document.getElementById("message");
+
+  /** 数値を円表示にする */
+  const yen = (num) => `${Number(num).toLocaleString("ja-JP")}円`;
+
+  /** サーバー側の関数を Promise として呼び出す */
+  const callServer = (name, ...args) =>
+    new Promise((resolve, reject) => {
+      google.script.run
+        .withSuccessHandler(resolve)
+        .withFailureHandler(reject)
+        [name](...args);
+    });
+
+  /** 指定したテキストを持つ要素を作成する */
+  const createElement = (tag, text) => {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    return element;
+  };
+
+  /** 品目の合計と、開閉できる内訳を作成する */
+  const createGenre = (genre) => {
+    const details = document.createElement("details");
+    const list = document.createElement("ul");
+    const items = genre.records.map((r) =>
+      createElement("li", `${r.date} ${r.detail}：${yen(r.price)}`),
+    );
+    list.append(...items);
+    details.append(
+      createElement("summary", `${genre.name}：${yen(genre.total)}`),
+      list,
+    );
+    return details;
+  };
+
+  /** 集計結果を画面に反映する */
+  const render = (dashboard) => {
+    const closing = dashboard.leftDays === 1 ? "（今日は締め日）" : "";
+    document
+      .getElementById("summary")
+      .replaceChildren(
+        createElement("h2", `${dashboard.termName} 残${yen(dashboard.left)}`),
+        createElement(
+          "p",
+          `使用${yen(dashboard.used)} / 給料日まで${dashboard.leftDays}日${closing}`,
+        ),
+      );
+    document
+      .getElementById("genres")
+      .replaceChildren(...dashboard.genres.map(createGenre));
+  };
+
+  /** サーバーを呼び出して結果を表示する（通信中は二重登録を防ぐ） */
+  const request = async (doneMessage, name, ...args) => {
+    submitButton.disabled = true;
+    try {
+      render(await callServer(name, ...args));
+      message.textContent = doneMessage;
+      return true;
+    } catch (error) {
+      message.textContent = error.message;
+      return false;
+    } finally {
+      submitButton.disabled = false;
+    }
+  };
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const input = Object.fromEntries(new FormData(form));
+    message.textContent = "登録中...";
+    const succeeded = await request("登録完了", "addRecord", input);
+    if (succeeded) {
+      form.reset();
+    }
+  });
+
+  request("", "getDashboard");
+</script>

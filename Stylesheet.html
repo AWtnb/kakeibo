@@ -1,0 +1,48 @@
+<style>
+  body {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 16px;
+    font-family: sans-serif;
+  }
+
+  input,
+  button {
+    box-sizing: border-box;
+    width: 100%;
+    margin-bottom: 8px;
+    padding: 12px;
+    font-size: 16px; /* 16px未満だとiOSで入力時に拡大される */
+  }
+
+  .genres {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .genres input {
+    position: absolute;
+    width: 1px;
+    opacity: 0;
+  }
+
+  .genres span {
+    display: block;
+    padding: 12px 0;
+    border: 1px solid #999;
+    border-radius: 8px;
+    text-align: center;
+  }
+
+  .genres input:checked + span {
+    border-color: #1a73e8;
+    background: #1a73e8;
+    color: #fff;
+  }
+
+  summary {
+    padding: 8px 0;
+  }
+</style>
