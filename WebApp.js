@@ -30,18 +30,11 @@ function addRecord(input) {
 const include = (fileName) =>
   HtmlService.createHtmlOutputFromFile(fileName).getContent();
 
-/** 金額の文字列（四則演算も可）を整数に変換する */
+/** 金額の文字列（全角・カンマ可）を整数に変換する */
 const parsePrice = (text) => {
-  const expression = String(text).normalize("NFKC").replace(/[\s,]/g, "");
-  if (!/^-?\d+([-+*/]\d+)*$/.test(expression)) {
-    throw new Error("金額は数字か計算式のみ入力可能");
+  const normalized = String(text).normalize("NFKC").replace(/[\s,]/g, "");
+  if (!/^-?\d+$/.test(normalized)) {
+    throw new Error("金額は整数のみ入力可能");
   }
-
-  // 先頭の0は8進数と解釈されるため除去する
-  // 上の正規表現で数字と演算子のみに限定しているので eval を使える
-  const price = Math.round(eval(expression.replace(/\b0+(?=\d)/g, "")));
-  if (!Number.isFinite(price)) {
-    throw new Error("金額を計算できない");
-  }
-  return price;
+  return Number(normalized);
 };

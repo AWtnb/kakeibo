@@ -2,6 +2,38 @@
   const form = document.getElementById("form");
   const submitButton = document.getElementById("submit");
   const message = document.getElementById("message");
+  const priceInput = document.getElementById("price");
+  const subPriceInput = document.getElementById("sub-price");
+
+  /** 入力文字列（全角・カンマ可）を整数に変換する（空欄は0、整数でなければ null） */
+  const toInteger = (text) => {
+    const normalized = text.normalize("NFKC").replace(/[\s,]/g, "");
+    if (normalized === "") return 0;
+    if (!/^-?\d+$/.test(normalized)) return null;
+    return Number(normalized);
+  };
+
+  /** サブ入力欄の値を金額欄に加算（sign が1）または減算（sign が-1）する */
+  const adjustPrice = (sign) => {
+    if (subPriceInput.value === "") return;
+
+    const price = toInteger(priceInput.value);
+    const subPrice = toInteger(subPriceInput.value);
+    if (price === null || subPrice === null) {
+      message.textContent = "金額は整数で入力";
+      return;
+    }
+
+    priceInput.value = price + sign * subPrice;
+    subPriceInput.value = "";
+    message.textContent = "";
+  };
+
+  document.querySelectorAll(".adjust button").forEach((button) => {
+    button.addEventListener("click", () =>
+      adjustPrice(Number(button.dataset.sign)),
+    );
+  });
 
   /** 数値を円表示にする */
   const yen = (num) => `${Number(num).toLocaleString("ja-JP")}円`;
@@ -71,6 +103,11 @@
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (subPriceInput.value !== "") {
+      message.textContent = "加減する金額が未反映（＋か−を押すか、空欄にする）";
+      return;
+    }
+
     const input = Object.fromEntries(new FormData(form));
     message.textContent = "登録中...";
     const succeeded = await request("登録完了", "addRecord", input);

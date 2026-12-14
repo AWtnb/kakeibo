@@ -14,13 +14,19 @@
         </label>
         <? }); ?>
       </div>
-      <!-- tel は数字キーボードで記号も入力できる -->
       <input
+        id="price"
         name="price"
-        inputmode="tel"
-        placeholder="金額（計算式も可）"
+        inputmode="numeric"
+        placeholder="金額"
         required
       />
+      <div class="adjust">
+        <!-- name を付けないことで、登録内容に含めない -->
+        <input id="sub-price" inputmode="numeric" placeholder="加減する金額" />
+        <button type="button" data-sign="1">＋</button>
+        <button type="button" data-sign="-1">−</button>
+      </div>
       <input name="detail" placeholder="詳細（任意）" />
       <button id="submit">登録</button>
     </form>
