@@ -48,23 +48,36 @@
     });
 
   /** 指定したテキストを持つ要素を作成する */
-  const createElement = (tag, text) => {
+  const createElement = (tag, text, className = "") => {
     const element = document.createElement(tag);
     element.textContent = text;
+    if (className !== "") {
+      element.className = className;
+    }
     return element;
   };
 
-  /** 品目の合計と、開閉できる内訳を作成する */
+  /** 1件分の記録を表の行にする */
+  const createRow = (record) => {
+    const row = document.createElement("tr");
+    row.append(
+      createElement("td", record.date),
+      createElement("td", record.detail),
+      createElement("td", yen(record.price), "price"),
+    );
+    return row;
+  };
+
+  /** 品目の合計と、開閉できる内訳（表）を作成する */
   const createGenre = (genre) => {
     const details = document.createElement("details");
-    const list = document.createElement("ul");
-    const items = genre.records.map((r) =>
-      createElement("li", `${r.date} ${r.detail}：${yen(r.price)}`),
-    );
-    list.append(...items);
+    const table = document.createElement("table");
+    const body = document.createElement("tbody");
+    body.append(...genre.records.map(createRow));
+    table.append(body);
     details.append(
       createElement("summary", `${genre.name}：${yen(genre.total)}`),
-      list,
+      table,
     );
     return details;
   };
